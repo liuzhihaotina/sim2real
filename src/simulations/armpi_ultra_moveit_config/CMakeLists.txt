@@ -13,5 +13,7 @@ install(DIRECTORY rviz DESTINATION share/${PROJECT_NAME})
 install(PROGRAMS
   scripts/send_joint_goal.py
   scripts/joint_goal_topic_bridge.py
+  scripts/joint_state_subscriber_value.py
+  scripts/joint_state_subscriber_delta.py
   DESTINATION lib/${PROJECT_NAME}
 )
