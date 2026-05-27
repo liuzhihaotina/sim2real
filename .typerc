@@ -1,0 +1,44 @@
+serial_num=${serial_num: -10}
+
+sn="${serial_num}00000000000000000000000000"
+sn="${sn:0:32}"
+
+HW_WIFI_AP_SSID="HW-${sn:0:8}"
+# 当期版本
+export VERSION="|V2.1.2|2025-11-04|"
+
+# 摄像头类型:aurora/usb_cam
+export CAMERA_TYPE=aurora
+
+# 机器类型
+export MACHINE_TYPE=ARMPI
+
+# 语言设置，主要涉及语音部分：Chinese/English
+export ASR_LANGUAGE=Chinese
+
+# 底盘类型:Mecanum/Slide_Rail/Conveyor_Belt
+export CHASSIS_TYPE=None
+
+#麦克风类型, wonderecho
+export MICROPHONE_TYPE=WonderEchoPro
+
+# 网络ip
+export HW_WIFI_AP_SSID=$HW_WIFI_AP_SSID
+export need_compile=False
+export ROS_DOMAIN_ID=100
+export HW_WIFI_AP_SSID=$HW_WIFI_AP_SSID
+export CYCLONEDDS_URI=file:///etc/cyclonedds/config.xml
+
+echo -e "----------------------------------------------
+当前环境是ROS2|The current environment is ROS2
+----------------------------------------------"
+echo -e "CAMERA_TYPE:  \033[32m$CAMERA_TYPE\033[0m"
+echo -e "CHASSIS_TYPE:  \033[32m$CHASSIS_TYPE\033[0m"
+echo -e "MICROPHONE_TYPE:  \033[32m$MICROPHONE_TYPE\033[0m"
+echo -e "MACHINE: \033[32m$MACHINE_TYPE\033[0m"
+echo -e "HOST:    \033[32m$HOST\033[0m"
+echo -e "ROS_DOMAIN_ID: \033[32m$ROS_DOMAIN_ID\033[0m"
+echo -e "HW_WIFI_AP_SSID: \033[32m$HW_WIFI_AP_SSID\033[0m"
+echo -e "WIRED_IP:    \033[32m$WIRED_IP\033[0m"
+echo -e "ASR_LANGUAGE:    \033[32m$ASR_LANGUAGE\033[0m"
+echo -e "VERSION: \033[32m$VERSION\033[0m"
