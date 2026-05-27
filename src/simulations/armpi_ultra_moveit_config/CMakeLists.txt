@@ -15,5 +15,6 @@ install(PROGRAMS
   scripts/joint_goal_topic_bridge.py
   scripts/joint_state_subscriber_value.py
   scripts/joint_state_subscriber_delta.py
+  scripts/arm_custom_trajectory.py
   DESTINATION lib/${PROJECT_NAME}
 )

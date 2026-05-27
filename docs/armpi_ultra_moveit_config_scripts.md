@@ -192,9 +192,104 @@ ros2 launch armpi_ultra_moveit_config demo.launch.py
 | `joint_goal_topic_bridge.py` | 订阅自定义 Topic 并转发轨迹 | `python3 .../joint_goal_topic_bridge.py` |
 | `joint_state_subscriber_delta.py` | 订阅 `/joint_states` 并打印关节变化 | `python3 .../joint_state_subscriber_delta.py` |
 | `joint_state_subscriber_value.py` | 订阅 TF 并打印末端位姿 | `python3 .../joint_state_subscriber_value.py` |
+| `arm_custom_trajectory.py` | 发送多点定制轨迹，让机械臂按预设动作运动 | `python3 .../arm_custom_trajectory.py --motion wave` |
 
 ---
 
-## 7. 备注
+## 7. `scripts/arm_custom_trajectory.py`
+
+### 功能
+向仿真机械臂的控制器发送一条**多段轨迹**，让机械臂在一段时间内按预设动作运动。
+
+它会直接发送到：
+- `/arm_controller/follow_joint_trajectory`
+
+内置了 3 个简单动作：
+- `home`：回到一个相对安全的默认姿态
+- `reach`：向前伸出并略微抬起
+- `wave`：通过摆动 `joint4` / `joint5` 做一个简单的“挥手”动作
+
+### 适用场景
+- 想让机械臂连续运动一段时间，而不是只停在单个目标点
+- 想做一个最简单的轨迹演示
+- 想在仿真里快速验证多段轨迹执行是否正常
+
+### 运行方式
+推荐直接用 `python3`：
+
+```bash
+python3 src/simulations/armpi_ultra_moveit_config/scripts/arm_custom_trajectory.py --motion wave
+```
+
+或者指定动作和时间缩放：
+
+```bash
+python3 src/simulations/armpi_ultra_moveit_config/scripts/arm_custom_trajectory.py \
+  --motion reach --duration-scale 1.5
+```
+
+如果安装并 source 了工作空间，也可以用 `ros2 run`：
+
+```bash
+ros2 run armpi_ultra_moveit_config arm_custom_trajectory.py -- --motion home
+```
+
+### 参数说明
+- `--motion`：要执行的预设动作
+  - `home`
+  - `reach`
+  - `wave`
+- `--duration-scale`：把每个 waypoint 的时间整体缩放
+  - `1.0` 表示默认速度
+  - `2.0` 表示动作更慢
+  - `0.5` 表示动作更快
+
+### 当前有哪几种 motion
+脚本里当前内置了 3 种动作：
+- `home`：回到一个相对安全的默认姿态
+- `reach`：向前伸出并略微抬起
+- `wave`：通过摆动 `joint4` / `joint5` 做一个简单的“挥手”动作
+
+你可以直接通过下面命令切换动作：
+
+```bash
+python3 src/simulations/armpi_ultra_moveit_config/scripts/arm_custom_trajectory.py --motion home
+python3 src/simulations/armpi_ultra_moveit_config/scripts/arm_custom_trajectory.py --motion reach
+python3 src/simulations/armpi_ultra_moveit_config/scripts/arm_custom_trajectory.py --motion wave
+```
+
+### 如果要新增一个 motion，怎么做
+1. 打开 `src/simulations/armpi_ultra_moveit_config/scripts/arm_custom_trajectory.py`
+2. 找到 `PRESET_MOTIONS` 字典
+3. 新增一个键，比如 `salute`，并为它写入若干个 `Waypoint(...)`
+4. 每个 `Waypoint` 里要给出：
+   - `positions`：5 个关节的目标角度（对应 `joint1 ~ joint5`）
+   - `time_from_start`：该点到轨迹开始后的时间（秒）
+5. 保存后重新编译并 source 工作空间
+6. 用 `--motion salute` 测试
+
+例如，新增动作的结构大致是这样：
+
+```python
+PRESET_MOTIONS = {
+    "home": [
+        Waypoint([0.0, 0.2, -0.9, -1.1, 0.0], 2.0),
+    ],
+    "salute": [
+        Waypoint([0.0, 0.3, -0.8, -0.9, 0.0], 1.5),
+        Waypoint([0.2, 0.45, -0.6, -0.7, 0.1], 3.0),
+    ],
+}
+```
+
+### 轨迹特点
+- 使用多个 waypoint 组成一条轨迹
+- 机械臂会按照时间顺序依次执行
+- 适合做“持续一段时间的指定动作”
+
+---
+
+## 8. 备注
+
 
 当前 `CMakeLists.txt` 中安装的是脚本文件本身，因此这些命令通常可以直接用 `python3` 执行；如果你希望通过 `ros2 run` 调用，务必先重新编译并 `source install/setup.bash`。
