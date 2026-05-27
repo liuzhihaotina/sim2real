@@ -252,6 +252,11 @@ Package 'moveit_setup_assistant' not found
 
 ## 9. 通过脚本或 Topic 控制仿真机械臂
 
+如果你想查看 `src/simulations/armpi_ultra_moveit_config/CMakeLists.txt` 中所有可执行脚本的功能说明、运行方式和示例命令，可以直接参考：
+
+- [`docs/armpi_ultra_moveit_config_scripts.md`](armpi_ultra_moveit_config_scripts.md)
+
+
 在你已经启动好：
 
 ```bash
